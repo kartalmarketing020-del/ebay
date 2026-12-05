@@ -37,7 +37,8 @@ def parse_list(h):
         rest = text(body)
         pm = re.search(r"(\d{1,3}(?:\.\d{3})+|\d+)\s*€(\s*VB)?", rest)
         tm = re.search(DATE, rest)
-        loc = re.search(r"(\d{5}) ([^\d(]+?)\s*(?:\(\s*(?:ca\.\s*)?(\d+)\s*km\s*\))?\s*(?=" + DATE + "|$)", rest)
+        loc = (re.search(r"(\d{5}) ([^\d(]+?)\s*\(\s*(?:ca\.\s*)?(\d+)\s*km\s*\)", rest)
+               or re.search(r"(\d{5}) ([^\d(]+?)\s*()(?=" + DATE + "|$)", rest))
         out.append({
             "id": adid, "url": BASE + href, "title": title, "desc": desc,
             "price": int(pm.group(1).replace(".", "")) if pm else None,
