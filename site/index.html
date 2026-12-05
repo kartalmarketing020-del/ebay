@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preprodaja Sindelfingen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: summary strip on top, filter bar, then one dense ledger row per listing that opens into buy/sell details. */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --ink:#1b2422; --muted:#5d6966; --line:#d9ddd8;
+  --accent:#0f5f5c; --accent-ink:#ffffff;
+  --good:#17703f; --good-bg:#e2f2e7; --warn:#8a5a00; --warn-bg:#f8ecd2; --bad:#a3302a; --bad-bg:#f7e1df;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#131917; --surface:#1b2321; --ink:#e7ece9; --muted:#9aa6a2; --line:#2e3936;
+    --accent:#5cc4bd; --accent-ink:#06211f;
+    --good:#6fd39a; --good-bg:#16352a; --warn:#e6b85a; --warn-bg:#3a2f14; --bad:#f08c84; --bad-bg:#3b1d1b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#131917; --surface:#1b2321; --ink:#e7ece9; --muted:#9aa6a2; --line:#2e3936;
+  --accent:#5cc4bd; --accent-ink:#06211f;
+  --good:#6fd39a; --good-bg:#16352a; --warn:#e6b85a; --warn-bg:#3a2f14; --bad:#f08c84; --bad-bg:#3b1d1b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0}
+.sub{color:var(--muted);margin:4px 0 0}
+.num{font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.tile b{display:block;font-family:var(--display);font-size:28px;font-weight:600;line-height:1.1}
+.tile span{color:var(--muted);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.chip:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar label{color:var(--muted);font-size:13px;margin-left:auto}
+select{font:inherit;font-size:14px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:8px}
+details.item{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px}
+details.item.good{border-left-color:var(--good)}
+details.item.warn{border-left-color:var(--warn)}
+details.item.bad{border-left-color:var(--bad)}
+details.item.done{opacity:.55}
+summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.name{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:13px;grid-column:1}
+.money{grid-row:1 / span 2;grid-column:2;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.flow{font-size:14px;white-space:nowrap}
+.pill{display:inline-block;font-weight:600;font-size:14px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--accent);margin-right:6px}
+.body{border-top:1px solid var(--line);padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.body h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 4px;font-weight:600}
+.body p{margin:0 0 6px}
+.body dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.body dt{color:var(--muted)}
+.body dd{margin:0;font-variant-numeric:tabular-nums}
+.actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+a.open{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;padding:8px 14px;border-radius:6px}
+.actions label{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.note ul{margin:6px 0 0;padding-left:18px}
+.note li{margin:3px 0;max-width:68ch}
+.empty{color:var(--muted);padding:16px 0}
+@media (max-width:520px){
+  summary{grid-template-columns:1fr}
+  .money{grid-row:auto;grid-column:1;flex-direction:row;align-items:center;gap:10px}
+  .bar label{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Preprodaja oko Sindelfingena</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+  <section class="tiles" id="tiles" aria-label="Pregled"></section>
+  <section class="bar" aria-label="Filteri">
+    <span id="chips" class="bar"></span>
+    <label for="sort">Poređaj</label>
+    <select id="sort">
+      <option value="profit">po zaradi</option>
+      <option value="km">po blizini</option>
+      <option value="buy">po ulogu</option>
+      <option value="new">po datumu oglasa</option>
+    </select>
+  </section>
+  <section class="list" id="list" aria-live="polite"></section>
+  <section class="note">
+    <h2>Kako se čita i kako prodati</h2>
+    <ul>
+      <li>Prodajna cena je raspon traženih cena za isti model ili istu vrstu robe na Kleinanzeigen u celoj Nemačkoj. Broj u zagradi je koliko oglasa stoji iza nje. To su tražene cene, ne postignute.</li>
+      <li>Zarada se računa prema donjoj ceni raspona, pre goriva, delova i vremena. Kod neispravnih aparata važi samo ako je kvar zaista mali.</li>
+      <li>Oglas postavite na gornju cenu sa oznakom VB, a donja cena je granica do koje se spuštate.</li>
+      <li>U naslov stavite marku, tačan model, kapacitet i starost. Kupci traže po oznaci modela.</li>
+      <li>Očistite mašinu, slikajte spreda, bubanj, nalepnicu sa modelom i mašinu dok radi.</li>
+      <li>Ponudite dostavu kombijem uz doplatu. Većina kupaca nema prevoz, pa to ubrzava prodaju.</li>
+      <li>Starost i stanje su iz teksta oglasa. Slike nisu pregledane.</li>
+    </ul>
+  </section>
+</div>
+<script>
+const DATA = {"date": "2026-12-05", "base": "Sindelfingen", "items": [{"id": "3583407540", "cat": "masine", "name": "OK sušilica sa toplotnom pumpom OTD 7342, 8 kg", "buy": 100, "vb": false, "sell_low": 150, "sell_med": 200, "n": 6, "age": "2 god.", "note": "Prodavac kaže da radi bez problema i da možda još ima garanciju.", "check": "Tražite račun zbog garancije; proverite filter i kondenzator.", "km": 24, "place": "Tübingen", "posted": "26.11.2026", "url": "https://www.kleinanzeigen.de/s-anzeige/waermepumpentrockner-ok-otd-7342-a2/3583407540-176-9094", "orig": "Wärmepumpentrockner OK OTD 7342 A2", "seller": "privat", "seller_since": "03.09.2021", "seller_ads": null}, {"id": "3582637172", "cat": "masine", "name": "Hisense WFQA8014EVJM veš mašina 8 kg", "buy": 150, "vb": false, "sell_low": 220, "sell_med": 250, "n": 4, "age": "1 god.", "note": "Korišćena godinu dana, opisana kao nova.", "check": "Pokrenite kratak program; pitajte za račun.", "km": 29, "place": "Bietigheim-Bissingen", "posted": "25.11.2026", "url": "https://www.kleinanzeigen.de/s-anzeige/waschmaschine-1-jahr-alt-wie-neu/3582637172-176-8681", "orig": "Waschmaschine 1 Jahr alt , wie neu", "seller": "privat", "seller_since": "30.09.2020", "seller_ads": 6}, {"id": "3581931461", "cat": "masine", "name": "Haier veš mašina", "buy": 70, "vb": false, "sell_low": 150, "sell_med": 180, "n": 24, "age": "3 god.", "note": "Model nije naveden; prodajna cena je procena po marki. Oglas je od 25.11., možda je već prodato.", "check": "Tražite oznaku modela pre polaska.", "km": 13, "place": "Degerloch", "posted": "25.11.2026", "url": "https://www.kleinanzeigen.de/s-anzeige/waschmaschine-haier-3-jahre-alt/3581931461-176-9297", "orig": "Waschmaschine Haier 3 Jahre alt", "seller": "privat", "seller_since": "08.11.2026", "seller_ads": 2}, {"id": "3588118429", "cat": "masine", "name": "Beko WMC91440 veš mašina 9 kg", "buy": 185, "vb": false, "sell_low": 185, "sell_med": 280, "n": 3, "age": "2 god. (kupljena 07/2024 za 460 €)", "note": "Preuzimanje tek 19–22. decembra. Mali uzorak cena.", "check": "Tražite račun; isti prodavac nudi i Koenic sušilicu.", "km": 10, "place": "Stuttgart-West", "posted": "02.12.2026", "url": "https://www.kleinanzeigen.de/s-anzeige/beko-wmc91440-waschmaschine-9-kg-energieklasse-a-steamcure/3588118429-176-9290", "orig": "Beko WMC91440 Waschmaschine 9 kg, Energieklasse A, SteamCure", "seller": "privat", "seller_since": "14.11.2019", "seller_ads": 17}, {"id": "3587929287", "cat": "masine", "name": "Hisense veš mašina 8 kg", "buy": 170, "vb": false, "sell_low": 220, "sell_med": 250, "n": 4, "age": "1,5 god.", "note": "Prodaje se zbog selidbe.", "check": "Potvrdite model (cena važi za WFQA8014EVJM).", "km": 19, "place": "Bad Cannstatt", "posted": "01.12.2026", "url": "https://www.kleinanzeigen.de/s-anzeige/waschmaschine-hisense-neu-/3587929287-176-9333", "orig": "Waschmaschine Hisense neu !", "seller": "privat", "seller_since": "22.01.2026", "seller_ads": null}, {"id": "3587747266", "cat": "masine", "name": "Bauknecht veš mašina 8 kg", "buy": 80, "vb": true, "sell_low": 120, "sell_med": 155, "n": 24, "age": "3 god.", "note": "Cena po dogovoru. Prodajna cena je procena po marki i kapacitetu.", "check": "Tražite oznaku modela; proverite gumu na vratima.", "km": 29, "place": "Reutlingen", "posted": "Gestern, 16:58", "url": "https://www.kleinanzeigen.de/s-anzeige/bauknecht-waschmaschine-8kg-waesche-energyklasse-a/3587747266-176-9351", "orig": "Bauknecht Waschmaschine, 8kg Wäsche, Energyklasse A", "seller": "privat", "seller_since": "03.03.2015", "seller_ads": 2}, {"id": "3589975218", "cat": "masine", "name": "Veš mašina, marka nije navedena", "buy": 90, "vb": false, "sell_low": 100, "sell_med": 160, "n": 25, "age": "1,5 god.", "note": "Marka i model nisu u oglasu.", "check": "Pitajte za marku i model pre polaska.", "km": 25, "place": "Ludwigsburg", "posted": "Gestern, 11:38", "url": "https://www.kleinanzeigen.de/s-anzeige/waschmaschine-zu-verkaufen-90-in-ludwigsburg/3589975218-176-9062", "orig": "Waschmaschine zu verkaufen  90€ in Ludwigsburg", "seller": "privat", "seller_since": "17.08.2024", "seller_ads": null}, {"id": "3582466658", "cat": "masine", "name": "Bauknecht WMT 612 B5 toplader 6 kg", "buy": 180, "vb": false, "sell_low": 240, "sell_med": 380, "n": 7, "age": "1 god.", "note": "Uzak toplader, traže se za male stanove.", "check": "Proverite da li se bubanj lako otvara i zatvara.", "km": 18, "place": "Zuffenhausen", "posted": "02.12.2026", "url": "https://www.kleinanzeigen.de/s-anzeige/bauknecht-wmt-612-b5-toplader-waschmaschine-6-kg/3582466658-176-9306", "orig": "Bauknecht WMT 612 B5 Toplader Waschmaschine – 6 kg", "seller": "privat", "seller_since": "09.01.2019", "seller_ads": null}, {"id": "3584677324", "cat": "masine", "name": "Veš mašina 6 kg, marka nije navedena", "buy": 100, "vb": false, "sell_low": 100, "sell_med": 160, "n": 25, "age": "1 god.", "note": "Prodaju jer im je mala.", "check": "Pitajte za marku i model.", "km": 18, "place": "Weilimdorf", "posted": "28.11.2026", "url": "https://www.kleinanzeigen.de/s-anzeige/waschmaschine/3584677324-176-9592", "orig": "Waschmaschine", "seller": "privat", "seller_since": "23.04.2026", "seller_ads": null}, {"id": "3588228578", "cat": "masine", "name": "Haier HW70-BP14636N veš mašina 7 kg", "buy": 150, "vb": false, "sell_low": 120, "sell_med": 189, "n": 17, "age": "novija (nova energetska oznaka)", "note": "Mala dubina, pogodna za male stanove.", "check": "Cenkajte na 110–120 €.", "km": 12, "place": "Weil der Stadt", "posted": "02.12.2026", "url": "https://www.kleinanzeigen.de/s-anzeige/haier-waschmaschine-hw70-bp14636n/3588228578-176-8404", "orig": "Haier Waschmaschine HW70 BP14636N", "seller": "privat", "seller_since": "01.02.2014", "seller_ads": 3}, {"id": "3591069437", "cat": "masine", "name": "Bosch VarioPerfect Serie 4 veš mašina", "buy": 70, "vb": false, "sell_low": 120, "sell_med": 169, "n": 48, "age": "nije navedena", "note": "Prodaju jer su uzeli mašinu sa sušenjem. Nalog je otvoren u martu 2026.", "check": "Pitajte za godinu kupovine i tačan model.", "km": 17, "place": "Korntal-Münchingen", "posted": "Heute, 14:46", "url": "https://www.kleinanzeigen.de/s-anzeige/waschmaschine-bosch-vario-perfect-serie-4/3591069437-176-8470", "orig": "Waschmaschine Bosch Vario Perfect Serie 4", "seller": "privat", "seller_since": "04.03.2026", "seller_ads": 2}, {"id": "3590973620", "cat": "masine", "name": "Siemens iSensoric veš mašina", "buy": 50, "vb": true, "sell_low": 150, "sell_med": 170, "n": 47, "age": "nije navedena", "note": "Ispravna, ima tragove korišćenja.", "check": "Pogledajte slike zbog oštećenja; pitajte za starost.", "km": 23, "place": "Ludwigsburg", "posted": "Heute, 13:34", "url": "https://www.kleinanzeigen.de/s-anzeige/siemens-isensoric-waschmaschine-weiss-grau/3590973620-176-9066", "orig": "Siemens iSensoric Waschmaschine Weiß/Grau", "seller": "privat", "seller_since": "14.12.2014", "seller_ads": 2}, {"id": "3590949881", "cat": "masine", "name": "Bauknecht veš mašina 7 kg", "buy": 50, "vb": true, "sell_low": 100, "sell_med": 150, "n": 48, "age": "oko 6 god.", "note": "Malo korišćena, domaćinstvo sa jednom osobom.", "check": "Starija od vašeg cilja, ali jeftina.", "km": 25, "place": "Esslingen", "posted": "Heute, 13:17", "url": "https://www.kleinanzeigen.de/s-anzeige/bauknecht-waschmaschine/3590949881-176-8382", "orig": "Bauknecht Waschmaschine", "seller": "privat", "seller_since": "23.09.2024", "seller_ads": 6}, {"id": "3586290968", "cat": "masine", "name": "Siemens iQ500 veš mašina", "buy": 180, "vb": false, "sell_low": 150, "sell_med": 190, "n": 22, "age": "3 god.", "note": "Po ovoj ceni nema zarade.", "check": "Vredi samo ako spustite na oko 120 €.", "km": 26, "place": "Esslingen", "posted": "29.11.2026", "url": "https://www.kleinanzeigen.de/s-anzeige/waschmaschine-siemens-iq500/3586290968-176-9069", "orig": "Waschmaschine. Siemens iq500", "seller": "privat", "seller_since": "17.09.2025", "seller_ads": null}, {"id": "3591015390", "cat": "poklon", "name": "Hasena okvir kreveta 100×200 sa uzglavljem", "buy": 0, "vb": false, "sell_low": 80, "sell_med": 150, "n": 47, "age": "", "note": "Morate sami da rastavite i odnesete. Raspon je moja procena za ovu širinu; prosek od 370 € važi za veće krevete.", "check": "Proverite da li su svi delovi i šrafovi tu.", "km": 16, "place": "Althengstett", "posted": "Heute, 14:05", "url": "https://www.kleinanzeigen.de/s-anzeige/hasena-bettgestell/3591015390-192-8769", "orig": "Hasena Bettgestell", "seller": "privat", "seller_since": "03.12.2013", "seller_ads": null}, {"id": "3590966364", "cat": "poklon", "name": "2 Moll radna stola", "buy": 0, "vb": false, "sell_low": 100, "sell_med": 180, "n": 49, "age": "", "note": "Jaki tragovi korišćenja. Cena je za oba komada (50–90 € po komadu).", "check": "Proverite mehanizam za podizanje ploče.", "km": 16, "place": "Herrenberg", "posted": "Heute, 13:29", "url": "https://www.kleinanzeigen.de/s-anzeige/2-moll-schreibtische-zu-verschenken/3590966364-192-8097", "orig": "2 Moll Schreibtische zu Verschenken", "seller": "privat", "seller_since": "17.07.2020", "seller_ads": null}, {"id": "3590241721", "cat": "poklon", "name": "Siemens mašina za sudove", "buy": 0, "vb": false, "sell_low": 50, "sell_med": 80, "n": 31, "age": "oko 15 god.", "note": "Ispravna, svi programi rade. Procena je moja, jer prosek važi za novije.", "check": "Proverite da li je ugradna ili samostojeća.", "km": 7, "place": "Ehningen", "posted": "Gestern, 16:08", "url": "https://www.kleinanzeigen.de/s-anzeige/siemens-spuelmaschine-geschirrspueler-zu-verschenken/3590241721-192-8788", "orig": "Siemens Spülmaschine/Geschirrspüler zu verschenken", "seller": "privat", "seller_since": "21.01.2019", "seller_ads": 3}, {"id": "3589905182", "cat": "poklon", "name": "Drveni sto na razvlačenje 164–240 cm", "buy": 0, "vb": false, "sell_low": 80, "sell_med": 100, "n": 32, "age": "", "note": "Vrednost zavisi od toga da li je puno drvo.", "check": "Pogledajte slike: masiv ili furnir.", "km": 13, "place": "Rutesheim", "posted": "Gestern, 10:26", "url": "https://www.kleinanzeigen.de/s-anzeige/holztisch-ausziehbar-zu-verschenken/3589905182-192-8425", "orig": "Holztisch ausziehbar zu verschenken", "seller": "privat", "seller_since": "15.06.2014", "seller_ads": null}, {"id": "3590097078", "cat": "poklon", "name": "Beko veš mašina 5 kg", "buy": 0, "vb": false, "sell_low": 50, "sell_med": 70, "n": 0, "age": "starija", "note": "Ispravna. Procena je moja.", "check": "Usput, ako ste već u Zuffenhausenu.", "km": 18, "place": "Zuffenhausen", "posted": "Gestern, 13:45", "url": "https://www.kleinanzeigen.de/s-anzeige/waschmaschine-beko/3590097078-192-9306", "orig": "Waschmaschine Beko", "seller": "privat", "seller_since": "12.12.2021", "seller_ads": null}, {"id": "3590539547", "cat": "poklon", "name": "Kuhinja, mašina za sudove, rerna", "buy": 0, "vb": false, "sell_low": 0, "sell_med": 0, "n": 0, "age": "", "note": "Sve radi, ali bez marki i starosti. Vrednost nepoznata.", "check": "Pitajte za marke aparata pre polaska.", "km": 18, "place": "Zuffenhausen", "posted": "Gestern, 22:38", "url": "https://www.kleinanzeigen.de/s-anzeige/kueche-geschirrspueler-backofen-dusche-/3590539547-192-9306", "orig": "Küche, Geschirrspüler, Backofen, Dusche…", "seller": "privat", "seller_since": "20.11.2018", "seller_ads": 8}, {"id": "3590854788", "cat": "kvar", "name": "Hoover Dynamic Next sušilica sa toplotnom pumpom 7 kg", "buy": 20, "vb": false, "sell_low": 80, "sell_med": 199, "n": 3, "age": "", "note": "Greje, ali se bubanj ne okreće. Najčešće kaiš, deo oko 15 €.", "check": "Okrenite bubanj rukom: ako ide bez otpora, kaiš je pukao.", "km": 17, "place": "Korntal-Münchingen", "posted": "Heute, 12:08", "url": "https://www.kleinanzeigen.de/s-anzeige/hoover-dynamic-next-waermepumpentrockner-7-kg-a-defekt/3590854788-176-8470", "orig": "Hoover Dynamic Next Wärmepumpentrockner 7 kg A+ – DEFEKT", "seller": "privat", "seller_since": "19.11.2014", "seller_ads": 10}, {"id": "3590861432", "cat": "kvar", "name": "Bosch mašina za sudove", "buy": 0, "vb": false, "sell_low": 150, "sell_med": 219, "n": 33, "age": "", "note": "Greška curenja. Često crevo ili zaptivka. Model i starost nisu navedeni.", "check": "Pitajte za model i kod greške (npr. E15).", "km": 21, "place": "Möglingen", "posted": "Heute, 12:13", "url": "https://www.kleinanzeigen.de/s-anzeige/bosch-geschirrspuelmaschine/3590861432-176-8451", "orig": "Bosch-Geschirrspülmaschine", "seller": "privat", "seller_since": "13.04.2020", "seller_ads": 3}, {"id": "3591018164", "cat": "kvar", "name": "Dyson V15 Detect Absolute sa svim priborom", "buy": 149, "vb": true, "sell_low": 250, "sell_med": 349, "n": 43, "age": "3 god.", "note": "Gasi se pri paljenju, posle 4–5 pokušaja radi. Često baterija ili prekidač.", "check": "Probajte sa drugom baterijom ako je moguće.", "km": 29, "place": "Ludwigsburg", "posted": "Heute, 14:07", "url": "https://www.kleinanzeigen.de/s-anzeige/dyson-v15-detect-absolute-defekt/3591018164-176-9064", "orig": "Dyson V15 Detect Absolute DEFEKT", "seller": "privat", "seller_since": "06.09.2016", "seller_ads": null}, {"id": "3590999990", "cat": "kvar", "name": "Graef gastro mašina za sečenje", "buy": 50, "vb": true, "sell_low": 200, "sell_med": 240, "n": 13, "age": "", "note": "Motor se ne okreće. Može biti kondenzator, ali i sam motor.", "check": "Proverite da li motor zuji kad se uključi.", "km": 21, "place": "Neuhausen", "posted": "Heute, 13:54", "url": "https://www.kleinanzeigen.de/s-anzeige/graef-aufschnittmascgine-gastro-defekt/3590999990-176-8402", "orig": "Gräf Aufschnittmascgine Gastro  Defekt", "seller": "privat", "seller_since": "11.11.2014", "seller_ads": 13}, {"id": "3579011592", "cat": "kvar", "name": "Quickmill 0835 espreso aparat sa mlinom", "buy": 90, "vb": true, "sell_low": 90, "sell_med": 300, "n": 2, "age": "", "note": "Električni kvar kod prekidača ili upravljanja; mlin radi. Mali uzorak cena.", "check": "Samo ako imate nekoga za elektriku.", "km": 16, "place": "Filderstadt", "posted": "Heute, 11:42", "url": "https://www.kleinanzeigen.de/s-anzeige/siebtraeger-quickmill-retro-0835n-mit-mahlwerk-espresso/3579011592-176-8892", "orig": "Siebträger Quickmill Retro 0835N mit Mahlwerk Espresso", "seller": "privat", "seller_since": "03.06.2023", "seller_ads": null}, {"id": "3590713589", "cat": "kvar", "name": "Miele mašina za sudove", "buy": 50, "vb": false, "sell_low": 150, "sell_med": 250, "n": 18, "age": "", "note": "Greška dovod/odvod, često pumpa ili začepljenje. Bez prednje maske.", "check": "Pitajte za tačan model.", "km": 25, "place": "Riederich", "posted": "Heute, 10:17", "url": "https://www.kleinanzeigen.de/s-anzeige/geschirrspuelmaschine-miele-vita75-defekt/3590713589-176-8000", "orig": "Geschirrspülmaschine Miele Vita75 defekt", "seller": "privat", "seller_since": "25.03.2014", "seller_ads": 2}, {"id": "3590844177", "cat": "kvar", "name": "Beko WML16106N veš mašina", "buy": 20, "vb": false, "sell_low": 70, "sell_med": 80, "n": 4, "age": "", "note": "Curi oko 2 l po pranju. Isti prodavac kao Hoover sušilica.", "check": "Isplati se samo u istoj vožnji.", "km": 17, "place": "Korntal-Münchingen", "posted": "Heute, 12:00", "url": "https://www.kleinanzeigen.de/s-anzeige/beko-wml16106n-waschmaschine-defekt/3590844177-176-8470", "orig": "Beko WML16106N Waschmaschine - DEFEKT", "seller": "privat", "seller_since": "19.11.2014", "seller_ads": 10}, {"id": "3591043422", "cat": "ostalo", "name": "DeLonghi Magnifica Start aparat za kafu sa mlekom", "buy": 70, "vb": false, "sell_low": 175, "sell_med": 200, "n": 47, "age": "manje od 1 god.", "note": "Razlog je selidba u inostranstvo, a cena vrlo niska.", "check": "Samo lično preuzimanje i proba na licu mesta. Ništa unapred.", "km": 20, "place": "Hedelfingen", "posted": "Heute, 14:26", "url": "https://www.kleinanzeigen.de/s-anzeige/de-longhi-magnifica-start-kaffeevollautomat-mit-milchsystem/3591043422-176-9338", "orig": "De’Longhi Magnifica Start Kaffeevollautomat mit Milchsystem", "seller": "privat", "seller_since": "08.11.2016", "seller_ads": 8}, {"id": "3590633356", "cat": "ostalo", "name": "Cube ženski e-bicikl", "buy": 250, "vb": false, "sell_low": 0, "sell_med": 0, "n": 18, "age": "", "note": "Obe baterije neispravne. Nova baterija košta više stotina evra. Noviji Cube modeli traže se od 1.450 €, ali model i godište nisu navedeni.", "check": "Pitajte za model, godište i tip motora.", "km": 9, "place": "Vaihingen", "posted": "Heute, 08:36", "url": "https://www.kleinanzeigen.de/s-anzeige/cube-e-bike-damen-elektrofahrrad-akku-defekt/3590633356-217-20568", "orig": "Cube E-Bike Damen Elektrofahrrad, Akku defekt", "seller": "privat", "seller_since": "10.05.2011", "seller_ads": 3}, {"id": "3590610786", "cat": "ostalo", "name": "Melitta Caffeo CI aparat za kafu", "buy": 60, "vb": false, "sell_low": 70, "sell_med": 100, "n": 44, "age": "", "note": "Sve radi. Daleko za ovu razliku.", "check": "Samo usput.", "km": 30, "place": "Birkenfeld", "posted": "Heute, 07:39", "url": "https://www.kleinanzeigen.de/s-anzeige/melitta-caffeo-ci-kaffeevollautomat/3590610786-176-9274", "orig": "Melitta Caffeo CI Kaffeevollautomat", "seller": "privat", "seller_since": "01.11.2019", "seller_ads": 7}]};
+const CATS = {sve:"Sve", masine:"Veš mašine i sušilice", poklon:"Poklanja se", kvar:"Neispravno", ostalo:"Ostalo"};
+const eur = n => n.toLocaleString("de-DE") + " €";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function profit(it){ return it.sell_med ? it.sell_low - it.buy : null; }
+function profitHi(it){ return it.sell_med ? it.sell_med - it.buy : null; }
+function level(it){
+  const p = profit(it);
+  if (p === null) return "warn";
+  if (it.cat === "kvar") return "warn";
+  if (p >= 50) return "good";
+  if (p > 0 || profitHi(it) >= 50) return "warn";
+  return "bad";
+}
+function postedKey(t){
+  if (!t) return 0;
+  const now = new Date(DATA.date + "T12:00:00");
+  if (t.startsWith("Heute")) return now.getTime() + 1;
+  if (t.startsWith("Gestern")) return now.getTime() - 864e5;
+  const m = t.match(/(\d\d)\.(\d\d)\.(\d{4})/);
+  return m ? new Date(m[3] + "-" + m[2] + "-" + m[1]).getTime() : 0;
+}
+function postedText(t){
+  if (!t) return "";
+  return t.replace("Heute", "danas").replace("Gestern", "juče").replace(/\.(\d{4})$/, ".");
+}
+let done = {};
+try { done = JSON.parse(localStorage.getItem("ka-done") || "{}"); } catch (e) {}
+let cat = "sve", sort = "profit";
+
+function sellerText(it){
+  const kind = it.seller === "gewerblich" ? "Trgovac" : it.seller === "privat" ? "Privatni nalog" : "Nepoznat nalog";
+  const parts = [kind];
+  if (it.seller_since) parts.push("aktivan od " + it.seller_since);
+  if (it.seller_ads) parts.push(it.seller_ads + " oglasa");
+  return parts.join(", ");
+}
+function row(it){
+  const p = profit(it), ph = profitHi(it), lv = level(it);
+  const buy = it.buy === 0 ? "besplatno" : eur(it.buy) + (it.vb ? " VB" : "");
+  const sell = it.sell_med ? (it.sell_low === it.sell_med ? eur(it.sell_med) : it.sell_low.toLocaleString("de-DE") + "–" + eur(it.sell_med)) : "nepoznato";
+  const pill = p === null ? "proveriti" : (p === ph ? (p > 0 ? "+" : "") + eur(p) : (p > 0 ? "+" : "") + p + " do " + (ph > 0 ? "+" : "") + eur(ph));
+  const basis = it.n ? " (" + it.n + " oglasa)" : it.sell_med ? " (procena)" : "";
+  return `<details class="item ${lv} ${done[it.id] ? "done" : ""}" data-id="${it.id}">
+    <summary>
+      <span class="name"><span class="tag">${esc(CATS[it.cat])}</span>${esc(it.name)}</span>
+      <span class="money"><span class="flow num">${buy} → ${sell}</span><span class="pill ${lv} num">${pill}</span></span>
+      <span class="meta">${esc(it.place)}, ${it.km} km · ${esc(postedText(it.posted))}${it.age ? " · " + esc(it.age) : ""}</span>
+    </summary>
+    <div class="body">
+      <div><h3>Kupovina</h3>
+        <dl><dt>Cena</dt><dd>${buy}</dd><dt>Mesto</dt><dd>${esc(it.place)}, ${it.km} km</dd><dt>Objavljen</dt><dd>${esc(postedText(it.posted))}</dd><dt>Prodavac</dt><dd>${esc(sellerText(it))}</dd></dl>
+      </div>
+      <div><h3>Prodaja</h3>
+        <dl><dt>Postaviti za</dt><dd>${it.sell_med ? eur(it.sell_med) + " VB" : "nepoznato"}</dd><dt>Donja granica</dt><dd>${it.sell_med ? eur(it.sell_low) : "nepoznato"}</dd><dt>Osnova</dt><dd>${it.n ? it.n + " oglasa" : "procena"}${basis && it.n && it.n < 5 ? ", mali uzorak" : ""}</dd><dt>Zarada</dt><dd>${pill}</dd></dl>
+      </div>
+      <div><h3>Napomena</h3><p>${esc(it.note)}</p><h3>Proveriti</h3><p>${esc(it.check)}</p></div>
+      <div class="actions">
+        <a class="open" href="${esc(it.url)}" target="_blank" rel="noopener">Otvori oglas</a>
+        <label><input type="checkbox" id="done-${it.id}" ${done[it.id] ? "checked" : ""}> Obrađeno</label>
+        <span class="meta">Naslov oglasa: ${esc(it.orig)}</span>
+      </div>
+    </div>
+  </details>`;
+}
+function render(){
+  const items = DATA.items.filter(it => cat === "sve" || it.cat === cat);
+  const key = {
+    profit: (a, b) => (profit(b) ?? -1e9) - (profit(a) ?? -1e9),
+    km: (a, b) => a.km - b.km,
+    buy: (a, b) => a.buy - b.buy,
+    new: (a, b) => postedKey(b.posted) - postedKey(a.posted)
+  }[sort];
+  items.sort(key);
+  document.getElementById("list").innerHTML = items.length ? items.map(row).join("") : '<p class="empty">Nema oglasa u ovoj grupi.</p>';
+  document.getElementById("chips").innerHTML = Object.keys(CATS).map(c => {
+    const n = c === "sve" ? DATA.items.length : DATA.items.filter(i => i.cat === c).length;
+    return `<button class="chip" type="button" data-cat="${c}" aria-pressed="${c === cat}">${CATS[c]} <span class="num">${n}</span></button>`;
+  }).join("");
+}
+function tiles(){
+  const all = DATA.items, sure = all.filter(i => level(i) === "good");
+  const sum = sure.reduce((s, i) => s + profit(i), 0), stake = sure.reduce((s, i) => s + i.buy, 0);
+  const near = all.filter(i => i.km <= 15).length;
+  document.getElementById("tiles").innerHTML =
+    `<div class="tile"><b class="num">${all.length}</b><span>izdvojenih oglasa</span></div>
+     <div class="tile"><b class="num">${sure.length}</b><span>sa zaradom od 50 € naviše</span></div>
+     <div class="tile"><b class="num">+${eur(sum)}</b><span>moguća zarada na njima, uz ulog ${eur(stake)}</span></div>
+     <div class="tile"><b class="num">${near}</b><span>do 15 km od Sindelfingena</span></div>`;
+  const d = DATA.date.split("-");
+  document.getElementById("sub").textContent = "Stanje od " + d[2] + "." + d[1] + "." + d[0] + ". Kleinanzeigen, privatni prodavci, krug od 30 km.";
+}
+document.addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (chip) { cat = chip.dataset.cat; render(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "sort") { sort = e.target.value; render(); }
+  if (e.target.id.startsWith("done-")) {
+    const id = e.target.id.slice(5);
+    if (e.target.checked) done[id] = 1; else delete done[id];
+    try { localStorage.setItem("ka-done", JSON.stringify(done)); } catch (err) {}
+    e.target.closest("details").classList.toggle("done", e.target.checked);
+  }
+});
+tiles(); render();
+</script>
+</body>
+</html>
