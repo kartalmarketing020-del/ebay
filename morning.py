@@ -20,18 +20,18 @@ def save(out, name, rows):
 
 
 def main(out):
-    free = [a for a in ka.search(f"s-zu-verschenken/{LOC}/c192{LID}r20", pages=15) if ka.recent(a)]
+    free = [a for a in ka.search(f"s-zu-verschenken/{LOC}/c192{LID}r20", pages=15, max_km=20) if ka.recent(a)]
     save(out, "free", free)
 
-    defekt = [a for a in ka.search(f"s-haushaltsgeraete/{LOC}/anbieter:privat/defekt/k0c176{LID}r30", pages=6)]
-    defekt = [a for a in defekt if a["time"]][:60]
+    defekt = [a for a in ka.search(f"s-haushaltsgeraete/{LOC}/anbieter:privat/defekt/k0c176{LID}r30", pages=4, max_km=30)]
+    defekt = [a for a in defekt if ka.recent(a)][:80]
     for a in defekt:
         ka.detail(a)
     save(out, "defekt", defekt)
 
     deals = []
     for kw in KEYWORDS:
-        ads = ka.search(f"s-{LOC}/anbieter:privat/preis:30:/{kw}/k0{LID}r30", pages=3)
+        ads = ka.search(f"s-{LOC}/anbieter:privat/preis:30:/{kw}/k0{LID}r30", pages=3, max_km=30)
         prices = [a["price"] for a in ads if a["price"]]
         if len(prices) < 8:
             continue

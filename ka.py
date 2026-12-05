@@ -51,14 +51,16 @@ def parse_list(h):
     return out
 
 
-def search(path, pages=1, delay=1.2):
+def search(path, pages=1, delay=1.2, max_km=None):
     """path like 's-sindelfingen/anbieter:privat/hilti/k0l8991r30'; 'seite:N' is inserted before the last segment."""
     seen = {}
-    head, last = path.rsplit("/", 1)
+    parts = path.split("/")
+    # the page segment goes before the keyword segment when the last segment is a keyword search (k0...)
+    at = len(parts) - 2 if parts[-1].startswith("k0") else len(parts) - 1
     for p in range(1, pages + 1):
-        url = f"{BASE}/{head}/{'seite:%d/' % p if p > 1 else ''}{last}"
+        url = BASE + "/" + "/".join(parts[:at] + (["seite:%d" % p] if p > 1 else []) + parts[at:])
         ads = parse_list(fetch(url))
-        new = [a for a in ads if a["id"] not in seen]
+        new = [a for a in ads if a["id"] not in seen and (max_km is None or a["km"] is None or a["km"] <= max_km)]
         for a in new:
             seen[a["id"]] = a
         time.sleep(delay)
