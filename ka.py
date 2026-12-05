@@ -85,3 +85,18 @@ def detail(ad, delay=1.0):
 
 def recent(ad, days=("Heute", "Gestern")):
     return bool(ad["time"]) and ad["time"].startswith(tuple(days))
+
+
+DEFEKT = re.compile(r"defekt|bastler|kaputt|ersatzteil|funktioniert nicht|reparatur", re.I)
+
+
+def resale(query, pages=2, min_price=40):
+    """Median asking price nationwide for a model/keyword query (all sellers, working items only)."""
+    kw = re.sub(r"[^a-z0-9äöüß]+", "-", query.lower()).strip("-")
+    ads = search(f"s-preis:{min_price}:/{kw}/k0", pages=pages)
+    words = [w for w in kw.split("-") if len(w) > 2]
+    p = sorted(a["price"] for a in ads if a["price"] and not DEFEKT.search(a["title"] + a["desc"])
+               and all(w in (a["title"] + " " + a["desc"]).lower().replace("-", "").replace(" ", "") or w in (a["title"] + " " + a["desc"]).lower() for w in words[-1:]))
+    if not p:
+        return None
+    return {"n": len(p), "low": p[len(p) // 4], "median": p[len(p) // 2], "high": p[(3 * len(p)) // 4]}
